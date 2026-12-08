@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Test results
+TestResults/
+*.trx
+
+# Generated documentation
+docs/generated/
+
+# AutoCAD console artifacts
+*.bak
+*.dwl
+*.dwl2

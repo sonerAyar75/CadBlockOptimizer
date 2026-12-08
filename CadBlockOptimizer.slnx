@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CadBlockOptimizer.Application/CadBlockOptimizer.Application.csproj" />
+  <Project Path="CadBlockOptimizer.Core.Tests/CadBlockOptimizer.Core.Tests.csproj" />
+  <Project Path="CadBlockOptimizer.Core/CadBlockOptimizer.Core.csproj" />
+</Solution>
