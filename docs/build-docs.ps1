@@ -3,7 +3,7 @@
     Generates the HTML documentation with Doxygen.
 
 .DESCRIPTION
-    Runs Doxygen with docs/Doxyfile from the repository root and writes the
+    Runs Doxygen with the Doxyfile in the repository root and writes the
     site to docs/generated/html. Fails when Doxygen reports any warning, so
     undocumented or wrongly documented code cannot slip in.
 
@@ -31,7 +31,7 @@ if (-not $doxygen) {
 Push-Location $root
 try {
     New-Item -ItemType Directory -Force 'docs/generated' | Out-Null
-    & $doxygen 'docs/Doxyfile'
+    & $doxygen 'Doxyfile'
     if ($LASTEXITCODE -ne 0) { throw "Doxygen exited with code $LASTEXITCODE." }
 
     $log = 'docs/generated/doxygen-warnings.log'

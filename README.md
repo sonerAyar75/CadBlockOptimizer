@@ -3,7 +3,9 @@
 An AutoCAD 2025+ plug-in for cleaning up block definitions. It moves a
 block's **base point** to any point you specify while every reference keeps
 its position, flattens the block contents onto one plane, sets the color,
-layer and linetype of the contents, and moves all references to a layer.
+layer, linetype and lineweight of the contents, moves all references to a
+layer, sets the block units and moves a common reference scale into the
+definition.
 
 | | |
 |---|---|
@@ -49,5 +51,6 @@ tests/
   CadBlockOptimizer.Domain.Tests
   CadBlockOptimizer.Application.Tests
 docs/
-  Doxyfile, build-docs.ps1, pages/
+  build-docs.ps1, pages/
+Doxyfile                                    documentation settings (run doxygen here)
 ```

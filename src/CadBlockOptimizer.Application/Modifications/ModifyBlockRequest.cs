@@ -1,5 +1,6 @@
 using CadBlockOptimizer.Domain.Blocks;
 using CadBlockOptimizer.Domain.Geometry;
+using CadBlockOptimizer.Domain.Scaling;
 using CadBlockOptimizer.Domain.Styling;
 
 namespace CadBlockOptimizer.Application.Modifications;
@@ -40,11 +41,23 @@ public sealed record ModifyBlockRequest(CadObjectId ReferenceId)
     /// </summary>
     public bool NormalizeNestedReferences { get; init; }
 
+    /// <summary>Gets the new definition settings; <see langword="null"/> keeps them.</summary>
+    public BlockDefinitionSettings? DefinitionSettings { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether a common reference scale is moved into the
+    /// definition, so every reference ends up with scale 1. Ignored for dynamic
+    /// blocks and when the references do not share one uniform scale.
+    /// </summary>
+    public bool NormalizeReferenceScale { get; init; }
+
     /// <summary>Gets a value indicating whether the request asks for any change at all.</summary>
     public bool HasChanges =>
         NewBasePoint is not null
         || FlattenContents
         || ContentStyle is { IsEmpty: false }
         || !string.IsNullOrWhiteSpace(ReferenceLayer)
-        || NormalizeNestedReferences;
+        || NormalizeNestedReferences
+        || DefinitionSettings is not null
+        || NormalizeReferenceScale;
 }

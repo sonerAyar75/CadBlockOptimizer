@@ -1,6 +1,7 @@
 using CadBlockOptimizer.Application.BasePoints;
 using CadBlockOptimizer.Application.Flattening;
 using CadBlockOptimizer.Domain.Blocks.Eligibility;
+using CadBlockOptimizer.Domain.Scaling;
 
 namespace CadBlockOptimizer.Application.Modifications;
 
@@ -41,6 +42,15 @@ public sealed record ModifyBlockResult
     /// that was requested; references already compliant are not counted.
     /// </summary>
     public int? NormalizedNestedCount { get; private init; }
+
+    /// <summary>Gets the definition settings written, when they were requested and differed from the current ones.</summary>
+    public BlockDefinitionSettings? DefinitionSettings { get; internal init; }
+
+    /// <summary>Gets the reference scale found, when scale normalization was requested.</summary>
+    public ReferenceScale? ReferenceScale { get; internal init; }
+
+    /// <summary>Gets the number of references whose scale was reset to 1.</summary>
+    public int RescaledReferenceCount { get; internal init; }
 
     /// <summary>Creates a result for a block that failed an eligibility rule.</summary>
     /// <param name="blockName">The processed block.</param>

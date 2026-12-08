@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using CadBlockOptimizer.Application.Modifications;
 using CadBlockOptimizer.Domain.Blocks;
 using CadBlockOptimizer.Domain.Geometry;
+using CadBlockOptimizer.Domain.Scaling;
 using CadBlockOptimizer.Domain.Styling;
 
 namespace CadBlockOptimizer.Plugin.AutoCad.Presentation;
@@ -13,6 +14,16 @@ namespace CadBlockOptimizer.Plugin.AutoCad.Presentation;
 /// <param name="Label">The text shown in the list.</param>
 /// <param name="Color">The color.</param>
 public sealed record ColorOption(string Label, EntityColor Color)
+{
+    /// <summary>Returns <see cref="Label"/>, which the list displays.</summary>
+    /// <returns>The label.</returns>
+    public override string ToString() => Label;
+}
+
+/// <summary>A unit entry of the block unit list in the Optimize Block dialog.</summary>
+/// <param name="Label">The text shown in the list.</param>
+/// <param name="Unit">The unit.</param>
+public sealed record UnitOption(string Label, DrawingUnit Unit)
 {
     /// <summary>Returns <see cref="Label"/>, which the list displays.</summary>
     /// <returns>The label.</returns>
@@ -44,6 +55,12 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
     private bool _applyReferenceLayer;
     private string _referenceLayer;
     private bool _normalizeNestedReferences;
+    private readonly BlockDefinitionSettings _currentSettings;
+    private readonly DrawingUnit _drawingUnits;
+    private UnitOption _blockUnit;
+    private bool _scaleUniformly;
+    private bool _allowExploding;
+    private bool _normalizeReferenceScale;
 
     /// <summary>Initializes the view model.</summary>
     /// <param name="summary">The selected block.</param>
@@ -107,6 +124,15 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
         _applyReferenceLayer = settings.ApplyReferenceLayer;
         _referenceLayer = string.IsNullOrWhiteSpace(settings.ReferenceLayer) ? selectedReferenceLayer : settings.ReferenceLayer;
         _normalizeNestedReferences = settings.NormalizeNestedReferences && HasNestedReferences;
+
+        _currentSettings = summary.Settings;
+        _drawingUnits = summary.DrawingUnits;
+        Units = Enum.GetValues<DrawingUnit>().Select(u => new UnitOption(ScalingText.UnitName(u), u)).ToList();
+        _blockUnit = Units.FirstOrDefault(u => u.Unit == summary.Settings.Units) ?? Units[0];
+        _scaleUniformly = summary.Settings.Scaling == BlockScaling.Uniform;
+        _allowExploding = summary.Settings.Explodable;
+        CanNormalizeReferenceScale = summary.CanNormalizeReferenceScale;
+        ReferenceScaleDescription = ScalingText.ReferenceScale(summary.ReferenceScale, summary.IsDynamic);
     }
 
     /// <inheritdoc />
@@ -237,6 +263,59 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
         set => Set(ref _normalizeNestedReferences, value && HasNestedReferences);
     }
 
+    /// <summary>Gets the units offered in the block unit list.</summary>
+    public IReadOnlyList<UnitOption> Units { get; }
+
+    /// <summary>Gets or sets the block unit.</summary>
+    public UnitOption BlockUnit
+    {
+        get => _blockUnit;
+        set
+        {
+            Set(ref _blockUnit, value ?? _blockUnit);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InsertionDescription)));
+        }
+    }
+
+    /// <summary>Gets an explanation of how new insertions of the block are scaled.</summary>
+    public string InsertionDescription => ScalingText.Insertion(BlockUnit.Unit, _drawingUnits);
+
+    /// <summary>Gets or sets a value indicating whether the references are scaled uniformly.</summary>
+    public bool ScaleUniformly
+    {
+        get => _scaleUniformly;
+        set => Set(ref _scaleUniformly, value);
+    }
+
+    /// <summary>Gets or sets a value indicating whether the references can be exploded.</summary>
+    public bool AllowExploding
+    {
+        get => _allowExploding;
+        set => Set(ref _allowExploding, value);
+    }
+
+    /// <summary>Gets a value indicating whether the reference scale can be moved into the definition.</summary>
+    public bool CanNormalizeReferenceScale { get; }
+
+    /// <summary>Gets an explanation of the current reference scale.</summary>
+    public string ReferenceScaleDescription { get; }
+
+    /// <summary>Gets or sets a value indicating whether the reference scale is moved into the definition.</summary>
+    public bool NormalizeReferenceScale
+    {
+        get => _normalizeReferenceScale;
+        set => Set(ref _normalizeReferenceScale, value && CanNormalizeReferenceScale);
+    }
+
+    /// <summary>Gets the definition settings as currently chosen.</summary>
+    public BlockDefinitionSettings DefinitionSettings => new(
+        BlockUnit.Unit,
+        ScaleUniformly ? BlockScaling.Uniform : BlockScaling.Any,
+        AllowExploding);
+
+    /// <summary>Gets a value indicating whether the definition settings differ from the block's current ones.</summary>
+    public bool HasDefinitionSettingsChanges => DefinitionSettings != _currentSettings;
+
     /// <summary>Gets a value indicating whether at least one change is selected.</summary>
     public bool HasChanges =>
         ChangeBasePoint
@@ -246,7 +325,9 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
         || ApplyLinetype
         || ApplyLineweight
         || (ApplyReferenceLayer && !string.IsNullOrWhiteSpace(ReferenceLayer))
-        || NormalizeNestedReferences;
+        || NormalizeNestedReferences
+        || HasDefinitionSettingsChanges
+        || NormalizeReferenceScale;
 
     /// <summary>Gets the layer names the user typed that must be validated before applying.</summary>
     public IEnumerable<string> LayerNamesToValidate
@@ -295,6 +376,8 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
             ContentStyle = style.IsEmpty ? null : style,
             ReferenceLayer = ApplyReferenceLayer ? ReferenceLayer.Trim() : null,
             NormalizeNestedReferences = NormalizeNestedReferences,
+            DefinitionSettings = HasDefinitionSettingsChanges ? DefinitionSettings : null,
+            NormalizeReferenceScale = NormalizeReferenceScale,
         };
     }
 

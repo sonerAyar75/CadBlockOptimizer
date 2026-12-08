@@ -57,6 +57,10 @@ Every command is one undo group: a single `UNDO` reverts it.
 | Block Contents | Layer | Puts every object in the block on this layer. Layer `0` lets the objects take the layer of each reference. |
 | Block Contents | Linetype | Sets the linetype of every object: ByLayer, ByBlock or any loaded linetype. Load other linetypes with `LINETYPE` first. |
 | Block Contents | Lineweight | Sets the lineweight of every object: ByLayer, ByBlock, Default or a standard lineweight. |
+| Units and Scale | Block unit | The unit AutoCAD uses to scale the block when it is inserted into a drawing with other units. The line below shows the drawing units and the resulting factor. Existing references are not rescaled. |
+| Units and Scale | Scale uniformly | References can only be scaled by the same factor along X, Y and Z. |
+| Units and Scale | Allow exploding | Whether references of the block can be exploded. |
+| Units and Scale | Normalize reference scale to 1 | When every reference has the same uniform scale (for example 1000 after a meter/millimeter mix-up), scales the block contents by that factor about the base point and sets every reference to scale 1. The drawing looks the same. Not available for dynamic blocks, mirrored references, or references with different or non-uniform scales; the line below the option says why. |
 | Block References | Layer | Moves the references in model space and layouts to this layer. References nested in other blocks are not moved; see the next option. Attributes on the reference's layer move with it. |
 | Block References | Set nested references to layer 0 and ByBlock | Puts every reference nested in another block on layer `0` with color, linetype and lineweight `ByBlock`, so it takes the properties of the outer block's reference. On by default; available only when the block is nested somewhere. |
 
@@ -73,6 +77,12 @@ option in that case.
 
 If the block is a dynamic block with a Base Point parameter, the base point
 option is disabled; the other options remain available.
+
+The unit and scale settings show the block's current values; they are only
+written when you change them, and are not remembered between runs. After a
+reference scale normalization, dimensions inside the block measure the new
+size, and text inside the block keeps its displayed size. Set the block unit
+to match the new size if the scale came from a unit mismatch.
 
 ## CBO_BASEPOINT
 

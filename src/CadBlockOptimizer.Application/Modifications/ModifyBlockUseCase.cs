@@ -3,14 +3,16 @@ using CadBlockOptimizer.Application.BasePoints;
 using CadBlockOptimizer.Application.Flattening;
 using CadBlockOptimizer.Domain.Blocks;
 using CadBlockOptimizer.Domain.Blocks.Eligibility;
+using CadBlockOptimizer.Domain.Scaling;
 using CadBlockOptimizer.Domain.Styling;
 
 namespace CadBlockOptimizer.Application.Modifications;
 
 /// <summary>
 /// Applies several changes to one block in a single undo step: base point,
-/// flattening, content properties, the layer of the references and the
-/// standard properties of nested references.
+/// flattening, reference scale, content properties, the layer of the
+/// references, the standard properties of nested references and the
+/// definition settings (units, uniform scaling, explodable).
 /// </summary>
 /// <remarks>
 /// The base point and flattening steps are delegated to
@@ -26,6 +28,8 @@ public sealed class ModifyBlockUseCase
     private readonly FlattenBlockUseCase _flatten;
     private readonly IBlockContentStyler _styler;
     private readonly IReferenceStyler _references;
+    private readonly IBlockScaleNormalizer _scale;
+    private readonly IBlockSettingsStore _settings;
     private readonly BlockEligibilityPolicy _policy;
     private readonly IUndoGrouping _undo;
 
@@ -35,6 +39,8 @@ public sealed class ModifyBlockUseCase
     /// <param name="flatten">Flattens the contents without a base point change.</param>
     /// <param name="styler">Applies content properties.</param>
     /// <param name="references">Applies properties to block references.</param>
+    /// <param name="scale">Moves a common reference scale into the definition.</param>
+    /// <param name="settings">Reads and writes the definition settings.</param>
     /// <param name="policy">Decides which blocks may be modified at all.</param>
     /// <param name="undo">Groups the changes into one undo step; must support nesting.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
@@ -44,6 +50,8 @@ public sealed class ModifyBlockUseCase
         FlattenBlockUseCase flatten,
         IBlockContentStyler styler,
         IReferenceStyler references,
+        IBlockScaleNormalizer scale,
+        IBlockSettingsStore settings,
         BlockEligibilityPolicy policy,
         IUndoGrouping undo)
     {
@@ -52,6 +60,8 @@ public sealed class ModifyBlockUseCase
         ArgumentNullException.ThrowIfNull(flatten);
         ArgumentNullException.ThrowIfNull(styler);
         ArgumentNullException.ThrowIfNull(references);
+        ArgumentNullException.ThrowIfNull(scale);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(policy);
         ArgumentNullException.ThrowIfNull(undo);
 
@@ -60,6 +70,8 @@ public sealed class ModifyBlockUseCase
         _flatten = flatten;
         _styler = styler;
         _references = references;
+        _scale = scale;
+        _settings = settings;
         _policy = policy;
         _undo = undo;
     }
@@ -80,7 +92,10 @@ public sealed class ModifyBlockUseCase
             references.Count - nested,
             nested,
             _policy.Evaluate(definition),
-            !definition.Traits.HasFlag(BlockTraits.HasBasePointParameter));
+            !definition.Traits.HasFlag(BlockTraits.HasBasePointParameter),
+            _settings.GetSettings(definition),
+            _settings.GetDrawingUnits(),
+            ReferenceScale.Analyze(references.Select(r => r.Transform)));
     }
 
     /// <summary>Runs the use case.</summary>
@@ -105,6 +120,9 @@ public sealed class ModifyBlockUseCase
         string? layer = string.IsNullOrWhiteSpace(request.ReferenceLayer) ? null : request.ReferenceLayer.Trim();
         int moved = 0;
         int? normalized = null;
+        ReferenceScale? referenceScale = null;
+        int rescaled = 0;
+        BlockDefinitionSettings? writtenSettings = null;
 
         using (_undo.Begin())
         {
@@ -119,6 +137,17 @@ public sealed class ModifyBlockUseCase
             else if (request.FlattenContents)
             {
                 flattening = _flatten.Execute(new FlattenBlockRequest(request.ReferenceId));
+            }
+
+            if (request.NormalizeReferenceScale && !definition.IsDynamic)
+            {
+                IReadOnlyList<BlockReferenceInfo> all = _reader.GetReferences(definition);
+                referenceScale = ReferenceScale.Analyze(all.Select(r => r.Transform));
+
+                if (referenceScale.CanNormalize)
+                {
+                    rescaled = _scale.Normalize(definition, referenceScale.Factor, all.Select(r => r.Id).ToList());
+                }
             }
 
             if (request.ContentStyle is { IsEmpty: false } style)
@@ -140,8 +169,19 @@ public sealed class ModifyBlockUseCase
                     normalized = _references.Apply(references[true].ToList(), ObjectStyle.NestedReferenceStandard);
                 }
             }
+
+            if (request.DefinitionSettings is { } settings && settings != _settings.GetSettings(definition))
+            {
+                _settings.SetSettings(definition, settings);
+                writtenSettings = settings;
+            }
         }
 
-        return ModifyBlockResult.Completed(definition.Name, basePoint, flattening, styled, layer, moved, normalized);
+        return ModifyBlockResult.Completed(definition.Name, basePoint, flattening, styled, layer, moved, normalized) with
+        {
+            ReferenceScale = referenceScale,
+            RescaledReferenceCount = rescaled,
+            DefinitionSettings = writtenSettings,
+        };
     }
 }

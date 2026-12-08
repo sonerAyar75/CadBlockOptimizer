@@ -1,6 +1,7 @@
 using CadBlockOptimizer.Application.Abstractions;
 using CadBlockOptimizer.Domain.Blocks;
 using CadBlockOptimizer.Domain.Geometry;
+using CadBlockOptimizer.Domain.Scaling;
 using CadBlockOptimizer.Domain.Styling;
 
 namespace CadBlockOptimizer.Application.Tests.BasePoints;
@@ -16,6 +17,8 @@ internal sealed class FakeDrawing :
     IBlockContentFlattener,
     IBlockContentStyler,
     IReferenceStyler,
+    IBlockScaleNormalizer,
+    IBlockSettingsStore,
     IUndoGrouping
 {
     private int _undoDepth;
@@ -116,6 +119,41 @@ internal sealed class FakeDrawing :
         foreach (CadObjectId id in referenceIds)
         {
             ReferenceStyles[id] = style;
+        }
+
+        return referenceIds.Count;
+    }
+
+    /// <summary>Gets or sets the drawing units.</summary>
+    public DrawingUnit DrawingUnits { get; set; } = DrawingUnit.Millimeters;
+
+    /// <summary>Definition settings, per definition.</summary>
+    public Dictionary<CadObjectId, BlockDefinitionSettings> Settings { get; } = [];
+
+    public DrawingUnit GetDrawingUnits() => DrawingUnits;
+
+    public BlockDefinitionSettings GetSettings(BlockDefinitionInfo definition) =>
+        Settings.TryGetValue(definition.Id, out BlockDefinitionSettings? settings)
+            ? settings
+            : new BlockDefinitionSettings(DrawingUnit.Unitless, BlockScaling.Any, Explodable: true);
+
+    public void SetSettings(BlockDefinitionInfo definition, BlockDefinitionSettings settings)
+    {
+        Log.Add($"settings:{settings.Units}");
+        Settings[definition.Id] = settings;
+    }
+
+    public int Normalize(BlockDefinitionInfo definition, double factor, IReadOnlyCollection<CadObjectId> referenceIds)
+    {
+        Log.Add(FormattableString.Invariant($"rescale:{factor}"));
+
+        Point3D basePoint = definition.BasePoint;
+        _contents[definition.Id] = _contents[definition.Id].Select(p => basePoint + ((p - basePoint) * factor)).ToList();
+
+        foreach (CadObjectId id in referenceIds)
+        {
+            PlacedReference r = _references[id];
+            _references[id] = r with { Linear = r.Linear * Transform3D.CreateScale(1 / factor, 1 / factor, 1 / factor) };
         }
 
         return referenceIds.Count;

@@ -1,5 +1,5 @@
 # Doxygen configuration for CadBlockOptimizer.
-# Run from the repository root:  doxygen docs/Doxyfile
+# Run from the repository root:  doxygen
 # (or use docs/build-docs.ps1). Unlisted settings keep Doxygen's defaults.
 
 #---------------------------------------------------------------------------

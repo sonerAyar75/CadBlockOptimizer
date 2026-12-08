@@ -47,6 +47,8 @@ internal static class CompositionRoot
             wiring.FlattenBlock(),
             new AcadBlockContentStyler(document.Database),
             new AcadReferenceStyler(document.Database),
+            new AcadBlockScaleNormalizer(document.Database),
+            new AcadBlockSettingsStore(document.Database),
             BlockEligibilityPolicy.CreateForFlattening(),
             wiring.Undo);
     }

@@ -66,3 +66,18 @@ and that one `UNDO` restores the original state.
     disabled for a block that is not nested anywhere.
 23. `CBO_OPTIMIZE`, Lineweight ByBlock and 0.50 mm: with LWDISPLAY on, the
     contents show the expected weight.
+
+24. `CBO_OPTIMIZE` on a block whose references are all scaled by 1000 (in
+    model space and nested in another block, some rotated), with "Normalize
+    reference scale to 1": nothing moves on screen, every reference shows
+    scale 1 in Properties, attributes keep position and height. One `UNDO`
+    restores the scale.
+25. `CBO_OPTIMIZE` on a block with references scaled 1 and 2, or one mirrored
+    reference: the option is disabled and the reason is shown.
+26. `CBO_OPTIMIZE`, Block unit Meters in a millimeter drawing: the hint shows
+    factor 1000; `INSERT` of the block afterwards comes in 1000 times larger.
+    Existing references are unchanged.
+27. `CBO_OPTIMIZE`, Scale uniformly on and Allow exploding off: the Block
+    Definition dialog (`BLOCK`, pick the name) shows the same settings;
+    `EXPLODE` refuses the references. For a dynamic block the settings also
+    apply to the references displayed through anonymous blocks.

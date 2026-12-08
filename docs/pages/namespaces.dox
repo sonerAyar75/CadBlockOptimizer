@@ -8,6 +8,9 @@
  * @namespace CadBlockOptimizer::Domain::Geometry
  * @brief Immutable 3D points, vectors and affine transforms.
  *
+ * @namespace CadBlockOptimizer::Domain::Scaling
+ * @brief Units, block definition settings and the analysis of reference scales.
+ *
  * @namespace CadBlockOptimizer::Domain::Styling
  * @brief Colors and the display properties applied to block contents.
  *

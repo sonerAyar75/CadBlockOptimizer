@@ -3,6 +3,7 @@ using CadBlockOptimizer.Application.BasePoints;
 using CadBlockOptimizer.Application.Flattening;
 using CadBlockOptimizer.Application.Modifications;
 using CadBlockOptimizer.Domain.Blocks.Eligibility;
+using CadBlockOptimizer.Domain.Scaling;
 
 namespace CadBlockOptimizer.Plugin.AutoCad.Presentation;
 
@@ -54,6 +55,15 @@ internal static class ResultMessages
             yield return Describe(flattening);
         }
 
+        if (result.RescaledReferenceCount > 0 && result.ReferenceScale is { } rescaled)
+        {
+            yield return $"{block}: contents scaled by {ScalingText.Factor(rescaled.Factor)}; scale of {References(result.RescaledReferenceCount)} set to 1.";
+        }
+        else if (result.ReferenceScale is { CanNormalize: false } unchanged)
+        {
+            yield return $"{block}: reference scale not normalized. {ScalingText.ReferenceScale(unchanged, isDynamic: false)}";
+        }
+
         if (result.StyledObjectCount is { } styled)
         {
             yield return $"{block}: properties of {Objects(styled)} updated.";
@@ -67,6 +77,11 @@ internal static class ResultMessages
         if (result.NormalizedNestedCount is { } normalized)
         {
             yield return $"{block}: {NestedReferences(normalized)} set to layer 0 and ByBlock.";
+        }
+
+        if (result.DefinitionSettings is { } settings)
+        {
+            yield return $"{block}: block unit {ScalingText.UnitName(settings.Units)}, scale uniformly {OnOff(settings.Scaling == BlockScaling.Uniform)}, allow exploding {OnOff(settings.Explodable)}.";
         }
     }
 
@@ -120,6 +135,8 @@ internal static class ResultMessages
             "the dynamic block contains a Base Point parameter, which defines its insertion point. Move the parameter in the Block Editor (BEDIT).",
         _ => "the block cannot be processed.",
     };
+
+    private static string OnOff(bool value) => value ? "On" : "Off";
 
     private static string Block(string name) => $"Block \"{name}\"";
 

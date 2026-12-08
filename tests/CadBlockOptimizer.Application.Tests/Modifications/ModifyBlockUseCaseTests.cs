@@ -5,6 +5,7 @@ using CadBlockOptimizer.Application.Tests.BasePoints;
 using CadBlockOptimizer.Domain.Blocks;
 using CadBlockOptimizer.Domain.Blocks.Eligibility;
 using CadBlockOptimizer.Domain.Geometry;
+using CadBlockOptimizer.Domain.Scaling;
 using CadBlockOptimizer.Domain.Styling;
 
 namespace CadBlockOptimizer.Application.Tests.Modifications;
@@ -24,6 +25,8 @@ public class ModifyBlockUseCaseTests
         drawing,
         new ChangeBasePointUseCase(drawing, drawing, [drawing], drawing, BlockEligibilityPolicy.CreateForBasePointChange(), drawing),
         new FlattenBlockUseCase(drawing, drawing, BlockEligibilityPolicy.CreateForFlattening(), drawing),
+        drawing,
+        drawing,
         drawing,
         drawing,
         BlockEligibilityPolicy.CreateForFlattening(),
@@ -149,7 +152,84 @@ public class ModifyBlockUseCaseTests
 
         BlockSummary summary = CreateUseCase(drawing).Describe(picked);
 
-        Assert.Equal(new BlockSummary("VALVE", IsDynamic: true, ReferenceCount: 2, NestedReferenceCount: 1, IneligibilityReason: null, CanChangeBasePoint: false), summary);
+        Assert.Equal("VALVE", summary.Name);
+        Assert.True(summary.IsDynamic);
+        Assert.Equal(2, summary.ReferenceCount);
+        Assert.Equal(1, summary.NestedReferenceCount);
+        Assert.Null(summary.IneligibilityReason);
+        Assert.False(summary.CanChangeBasePoint);
+        Assert.Equal(new BlockDefinitionSettings(DrawingUnit.Unitless, BlockScaling.Any, Explodable: true), summary.Settings);
+        Assert.Equal(DrawingUnit.Millimeters, summary.DrawingUnits);
+        Assert.Equal(ReferenceScaleState.Unscaled, summary.ReferenceScale.State);
+        Assert.False(summary.CanNormalizeReferenceScale);
+    }
+
+    [Fact]
+    public void Execute_NormalizeReferenceScale_KeepsTheDrawingAndResetsEveryScale()
+    {
+        var drawing = new FakeDrawing();
+        BlockDefinitionInfo block = drawing.AddDefinition("A1", "PART", new Point3D(1, 2, 0), BlockTraits.None, Contents);
+        Transform3D scaled = Transform3D.CreateRotationZ(0.5) * Transform3D.CreateScale(1000, 1000, 1000);
+        CadObjectId picked = drawing.AddReference("B1", block, new Point3D(50, 50, 0), scaled);
+        CadObjectId nested = drawing.AddReference("N1", block, new Point3D(-5, 0, 0), Transform3D.CreateScale(1000, 1000, 1000), isNested: true);
+        List<Point3D> before = drawing.WorldPoints();
+
+        ModifyBlockResult result = CreateUseCase(drawing).Execute(new ModifyBlockRequest(picked) { NormalizeReferenceScale = true });
+
+        Assert.Equal(["undo-begin", "rescale:1000", "undo-end"], drawing.Log);
+        Assert.Equal(2, result.RescaledReferenceCount);
+        Assert.Equal(1000, result.ReferenceScale?.Factor);
+        AssertSamePoints(before, drawing.WorldPoints());
+        Assert.Equal(
+            ReferenceScaleState.Unscaled,
+            ReferenceScale.Analyze([drawing.GetReference(picked).Transform, drawing.GetReference(nested).Transform]).State);
+    }
+
+    [Fact]
+    public void Execute_NormalizeReferenceScale_WithMixedScales_ReportsAndChangesNothing()
+    {
+        var drawing = new FakeDrawing();
+        BlockDefinitionInfo block = drawing.AddDefinition("A1", "PART", Point3D.Origin, BlockTraits.None, Contents);
+        CadObjectId picked = drawing.AddReference("B1", block, Point3D.Origin, Transform3D.CreateScale(2, 2, 2));
+        drawing.AddReference("B2", block, Point3D.Origin, Transform3D.CreateScale(3, 3, 3));
+
+        ModifyBlockResult result = CreateUseCase(drawing).Execute(new ModifyBlockRequest(picked) { NormalizeReferenceScale = true });
+
+        Assert.Equal(["undo-begin", "undo-end"], drawing.Log);
+        Assert.Equal(ReferenceScaleState.Mixed, result.ReferenceScale?.State);
+        Assert.Equal(0, result.RescaledReferenceCount);
+    }
+
+    [Fact]
+    public void Execute_NormalizeReferenceScale_IgnoresDynamicBlocks()
+    {
+        var drawing = new FakeDrawing();
+        BlockDefinitionInfo block = drawing.AddDefinition("A1", "VALVE", Point3D.Origin, BlockTraits.Dynamic, Contents);
+        CadObjectId picked = drawing.AddReference("B1", block, Point3D.Origin, Transform3D.CreateScale(2, 2, 2));
+
+        ModifyBlockResult result = CreateUseCase(drawing).Execute(new ModifyBlockRequest(picked) { NormalizeReferenceScale = true });
+
+        Assert.Equal(["undo-begin", "undo-end"], drawing.Log);
+        Assert.Null(result.ReferenceScale);
+        Assert.False(CreateUseCase(drawing).Describe(picked).CanNormalizeReferenceScale);
+    }
+
+    [Fact]
+    public void Execute_DefinitionSettings_AreWrittenOnlyWhenTheyChange()
+    {
+        var drawing = new FakeDrawing();
+        BlockDefinitionInfo block = drawing.AddDefinition("A1", "PART", Point3D.Origin, BlockTraits.None, Contents);
+        CadObjectId picked = drawing.AddReference("B1", block, Point3D.Origin, Transform3D.Identity);
+        var millimeters = new BlockDefinitionSettings(DrawingUnit.Millimeters, BlockScaling.Uniform, Explodable: false);
+        ModifyBlockUseCase useCase = CreateUseCase(drawing);
+
+        ModifyBlockResult first = useCase.Execute(new ModifyBlockRequest(picked) { DefinitionSettings = millimeters });
+        ModifyBlockResult second = useCase.Execute(new ModifyBlockRequest(picked) { DefinitionSettings = millimeters });
+
+        Assert.Equal(["undo-begin", "settings:Millimeters", "undo-end", "undo-begin", "undo-end"], drawing.Log);
+        Assert.Equal(millimeters, first.DefinitionSettings);
+        Assert.Null(second.DefinitionSettings);
+        Assert.Equal(millimeters, drawing.Settings[block.Id]);
     }
 
     [Fact]
@@ -159,11 +239,23 @@ public class ModifyBlockUseCaseTests
 
         Assert.False(new ModifyBlockRequest(id) { ContentStyle = new ObjectStyle(), ReferenceLayer = "  " }.HasChanges);
         Assert.True(new ModifyBlockRequest(id) { ContentStyle = new ObjectStyle { Linetype = "DASHED" } }.HasChanges);
+        Assert.True(new ModifyBlockRequest(id) { NormalizeReferenceScale = true }.HasChanges);
+        Assert.True(new ModifyBlockRequest(id) { DefinitionSettings = new BlockDefinitionSettings(DrawingUnit.Meters, BlockScaling.Any, true) }.HasChanges);
     }
 
     [Fact]
     public void Execute_WithNullRequest_Throws()
     {
         Assert.Throws<ArgumentNullException>(() => CreateUseCase(new FakeDrawing()).Execute(null!));
+    }
+
+    private static void AssertSamePoints(List<Point3D> expected, List<Point3D> actual)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+
+        for (int i = 0; i < expected.Count; i++)
+        {
+            Assert.True((expected[i] - actual[i]).Length < 1e-6, $"Point {i}: expected {expected[i]}, got {actual[i]}.");
+        }
     }
 }
