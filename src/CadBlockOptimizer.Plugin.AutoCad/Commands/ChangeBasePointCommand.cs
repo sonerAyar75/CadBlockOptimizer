@@ -1,6 +1,5 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
-using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using CadBlockOptimizer.Application.Abstractions;
 using CadBlockOptimizer.Application.BasePoints;
@@ -13,13 +12,14 @@ using AcadApplication = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 namespace CadBlockOptimizer.Plugin.AutoCad.Commands;
 
 /// <summary>
-/// The <c>CBO_BASEPOINT</c> command: moves a block's base point to a picked
+/// The <c>CBO_BASEPOINT</c> command: moves a block's base point to a specified
 /// point while every reference of the block stays where it is.
 /// </summary>
 /// <remarks>
 /// This class only handles user interaction; the work is done by
-/// <see cref="ChangeBasePointUseCase"/>. The point prompt offers a
-/// <c>Flatten</c> option that toggles flattening of the block contents.
+/// <see cref="ChangeBasePointUseCase"/>. The point prompt offers two options:
+/// <c>Flatten</c> toggles flattening of the block contents and <c>Zero</c>
+/// toggles overriding the base point Z to 0. Both are remembered for the session.
 /// </remarks>
 public sealed class ChangeBasePointCommand
 {
@@ -27,9 +27,10 @@ public sealed class ChangeBasePointCommand
     public const string CommandName = "CBO_BASEPOINT";
 
     private const string FlattenKeyword = "Flatten";
+    private const string ZeroKeyword = "Zero";
 
-    // The Flatten option is remembered for the rest of the AutoCAD session.
     private static bool s_flattenContents;
+    private static bool s_zeroBasePointZ = true;
 
     /// <summary>Runs the command.</summary>
     [CommandMethod(CommandName, CommandFlags.Modal)]
@@ -44,8 +45,36 @@ public sealed class ChangeBasePointCommand
 
         Editor editor = document.Editor;
 
-        if (!TryPickReference(editor, out ObjectId referenceId) ||
-            !TryPickNewBasePoint(editor, document.Database, referenceId, out Point3d newBasePoint))
+        if (!BlockPrompts.TryGetReference(editor, out ObjectId referenceId))
+        {
+            return;
+        }
+
+        BasePointPick pick;
+
+        while (true)
+        {
+            editor.WriteMessage(
+                $"\nCurrent settings: Flatten = {OnOff(s_flattenContents)}, Override base point Z to 0 = {OnOff(s_zeroBasePointZ)}");
+
+            pick = BlockPrompts.GetBasePoint(editor, referenceId, "\nSpecify new base point or", FlattenKeyword, ZeroKeyword);
+
+            if (pick.Status != PromptStatus.Keyword)
+            {
+                break;
+            }
+
+            if (pick.Keyword == FlattenKeyword)
+            {
+                s_flattenContents = !s_flattenContents;
+            }
+            else if (pick.Keyword == ZeroKeyword)
+            {
+                s_zeroBasePointZ = !s_zeroBasePointZ;
+            }
+        }
+
+        if (pick.Status != PromptStatus.OK)
         {
             return;
         }
@@ -54,8 +83,9 @@ public sealed class ChangeBasePointCommand
         {
             var request = new ChangeBasePointRequest(
                 AcadObjectIdMapper.ToDomain(referenceId),
-                AcadGeometryConverter.ToDomain(newBasePoint),
-                s_flattenContents);
+                AcadGeometryConverter.ToDomain(pick.Point),
+                s_flattenContents,
+                s_zeroBasePointZ);
 
             ChangeBasePointResult result = CompositionRoot.CreateChangeBasePoint(document).Execute(request);
 
@@ -64,55 +94,9 @@ public sealed class ChangeBasePointCommand
         }
         catch (BlockEditException exception)
         {
-            editor.WriteMessage($"\nBase point change failed: {exception.Message} Use UNDO if the drawing was partly changed.");
+            editor.WriteMessage($"\n{ResultMessages.Failure(exception)}");
         }
     }
 
-    private static bool TryPickReference(Editor editor, out ObjectId referenceId)
-    {
-        var options = new PromptEntityOptions("\nSelect a block reference: ");
-        options.SetRejectMessage("\nOnly block references can be selected.");
-        options.AddAllowedClass(typeof(BlockReference), exactMatch: false);
-
-        PromptEntityResult result = editor.GetEntity(options);
-        referenceId = result.ObjectId;
-        return result.Status == PromptStatus.OK;
-    }
-
-    /// <summary>
-    /// Asks for the new base point and returns it in WCS (prompts work in the current UCS).
-    /// </summary>
-    private static bool TryPickNewBasePoint(Editor editor, Database database, ObjectId referenceId, out Point3d newBasePoint)
-    {
-        Matrix3d ucsToWcs = editor.CurrentUserCoordinateSystem;
-        Point3d insertionPoint;
-
-        using (Transaction transaction = database.TransactionManager.StartTransaction())
-        {
-            insertionPoint = ((BlockReference)transaction.GetObject(referenceId, OpenMode.ForRead)).Position;
-            transaction.Commit();
-        }
-
-        while (true)
-        {
-            var options = new PromptPointOptions($"\nPick the new base point (flatten contents: {(s_flattenContents ? "On" : "Off")})")
-            {
-                UseBasePoint = true,
-                BasePoint = insertionPoint.TransformBy(ucsToWcs.Inverse()),
-                AppendKeywordsToMessage = true,
-            };
-            options.Keywords.Add(FlattenKeyword);
-
-            PromptPointResult result = editor.GetPoint(options);
-
-            if (result.Status == PromptStatus.Keyword)
-            {
-                s_flattenContents = !s_flattenContents;
-                continue;
-            }
-
-            newBasePoint = result.Value.TransformBy(ucsToWcs);
-            return result.Status == PromptStatus.OK;
-        }
-    }
+    private static string OnOff(bool value) => value ? "On" : "Off";
 }

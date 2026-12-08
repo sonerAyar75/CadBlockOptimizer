@@ -1,12 +1,13 @@
 # CadBlockOptimizer
 
-An AutoCAD 2025+ plug-in that moves a block's **base point** (insertion point)
-to any point you pick. Every existing reference of that block keeps its
-position, rotation and scale in the drawing, and so do its attributes.
+An AutoCAD 2025+ plug-in for cleaning up block definitions. It moves a
+block's **base point** to any point you specify while every reference keeps
+its position, flattens the block contents onto one plane, sets the color,
+layer and linetype of the contents, and moves all references to a layer.
 
 | | |
 |---|---|
-| Commands | `CBO_BASEPOINT`, `CBO_FLATTEN` |
+| Commands | `CBO_OPTIMIZE` (dialog), `CBO_BASEPOINT`, `CBO_FLATTEN` |
 | AutoCAD | 2025 and later (.NET 8) |
 | Blocks | static and dynamic blocks, in every layout and nested in other blocks |
 
@@ -15,11 +16,10 @@ position, rotation and scale in the drawing, and so do its attributes.
 1. Build the solution: `dotnet build -c Release`
 2. In AutoCAD, run `NETLOAD` and choose
    `src/CadBlockOptimizer.Plugin.AutoCad/bin/Release/net8.0-windows/CadBlockOptimizer.Plugin.AutoCad.dll`.
-3. Type `CBO_BASEPOINT`, select a block reference, then pick the new base point.
-   Type `F` at the point prompt to also flatten the block contents (Z values).
+3. Type `CBO_OPTIMIZE`, select a block reference, choose the changes in the
+   **Optimize Block** dialog and click OK.
 
-`CBO_FLATTEN` flattens a block's contents onto its base point plane without
-moving the base point. A single `UNDO` reverts either command.
+A single `UNDO` reverts each command.
 
 ## Documentation
 

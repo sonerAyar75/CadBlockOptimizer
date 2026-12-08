@@ -11,12 +11,12 @@ moves every object of a block definition onto one horizontal plane.
 | Where | What happens |
 |---|---|
 | `CBO_FLATTEN` | The contents are flattened onto the plane of the current base point. The base point and the references do not move. |
-| `CBO_BASEPOINT`, option **Flatten** | The base point is moved as usual, then the contents are flattened onto the plane of the base point. The Z of the picked point is ignored, so the base point stays on that plane. If the picked point equals the base point in X and Y, only flattening takes place. |
+| `CBO_BASEPOINT` option **Flatten**, or **Flatten objects** in `CBO_OPTIMIZE` together with a new base point | The base point is moved as usual, then the contents are flattened onto the plane of the base point. The Z of the specified point is ignored: with **Override base point Z to 0** the base point goes to block Z = 0, otherwise it keeps its current Z. If the specified point equals the base point in X and Y, only flattening takes place. |
+| `CBO_OPTIMIZE`, **Flatten objects** without a new base point | Same as `CBO_FLATTEN`. |
 
-At the `CBO_BASEPOINT` point prompt, type `F` to switch the option on or off.
-The prompt shows its state, for example
-`Pick the new base point (flatten contents: On) [Flatten]:`. The setting is
-remembered until AutoCAD is closed.
+At the `CBO_BASEPOINT` point prompt, type `F` to switch the option on or off;
+the current state is shown above the prompt. The setting is remembered until
+AutoCAD is closed.
 
 The target plane is Z = Z of the base point, in block coordinates. For most
 blocks this is Z = 0.

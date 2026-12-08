@@ -13,10 +13,16 @@ namespace CadBlockOptimizer.Application.BasePoints;
 /// </param>
 /// <param name="FlattenContents">
 /// When <see langword="true"/>, the block contents are also flattened onto the
-/// plane of the current base point, and the Z of the picked point is ignored
-/// so the base point stays on that plane.
+/// plane of the base point. Unless <paramref name="ZeroBasePointZ"/> is set,
+/// the Z of the picked point is ignored so the base point keeps its elevation.
+/// </param>
+/// <param name="ZeroBasePointZ">
+/// When <see langword="true"/>, the Z of the new base point is set to 0 in
+/// block coordinates, so the base point lies on the XY plane of the block.
+/// Intended for 2D drawings, where an object snap can pick up a stray Z value.
 /// </param>
 public sealed record ChangeBasePointRequest(
     CadObjectId ReferenceId,
     Point3D NewBasePoint,
-    bool FlattenContents = false);
+    bool FlattenContents = false,
+    bool ZeroBasePointZ = false);

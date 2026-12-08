@@ -153,6 +153,38 @@ public class ChangeBasePointUseCaseTests
     }
 
     [Fact]
+    public void Execute_WithZeroBasePointZ_PlacesBasePointOnBlockXyPlane()
+    {
+        var drawing = new FakeDrawing();
+        BlockDefinitionInfo door = drawing.AddDefinition("A1", "DOOR", Point3D.Origin, BlockTraits.None, DoorOutline);
+        CadObjectId picked = drawing.AddReference("B1", door, new Point3D(100, 100, 0), Transform3D.Identity);
+        List<Point3D> before = drawing.WorldPoints();
+
+        ChangeBasePointResult result = CreateUseCase(drawing).Execute(
+            new ChangeBasePointRequest(picked, new Point3D(150, 160, 50), ZeroBasePointZ: true));
+
+        Assert.Equal(ChangeBasePointStatus.Succeeded, result.Status);
+        Assert.True(drawing.PositionOf(picked).IsEqualTo(new Point3D(150, 160, 0), Tolerance));
+        Assert.All(before.Zip(drawing.WorldPoints()), pair => Assert.True(pair.First.IsEqualTo(pair.Second, Tolerance)));
+    }
+
+    [Fact]
+    public void Execute_WithZeroBasePointZAndFlatten_FlattensOntoZeroPlane()
+    {
+        var drawing = new FakeDrawing();
+        BlockDefinitionInfo door = drawing.AddDefinition("A1", "DOOR", new Point3D(0, 0, 5), BlockTraits.None, DoorOutline);
+        CadObjectId picked = drawing.AddReference("B1", door, new Point3D(0, 0, 5), Transform3D.Identity);
+
+        CreateUseCase(drawing).Execute(
+            new ChangeBasePointRequest(picked, new Point3D(10, 10, 99), FlattenContents: true, ZeroBasePointZ: true));
+
+        // The new base point (block Z = 0) is mapped to the definition origin (Z = 5),
+        // so the contents end up flat on the base point plane.
+        Assert.True(drawing.PositionOf(picked).IsEqualTo(new Point3D(10, 10, 0), Tolerance));
+        Assert.All(drawing.ContentsOf(door), p => Assert.Equal(5, p.Z));
+    }
+
+    [Fact]
     public void Execute_WithNullRequest_Throws()
     {
         Assert.Throws<ArgumentNullException>(() => CreateUseCase(new FakeDrawing()).Execute(null!));

@@ -4,12 +4,18 @@ namespace CadBlockOptimizer.Infrastructure.AutoCad.Editing;
 
 /// <summary>
 /// Wraps changes in <c>UNDO Begin</c> / <c>UNDO End</c> so a single UNDO
-/// reverts the whole base point change, including the Block Editor steps
-/// used for dynamic blocks.
+/// reverts the whole operation, including the Block Editor steps used for
+/// dynamic blocks.
 /// </summary>
+/// <remarks>
+/// Nested <see cref="Begin"/> calls on the same instance only count depth;
+/// the UNDO commands run for the outermost group. Share one instance between
+/// use cases that call each other.
+/// </remarks>
 public sealed class AcadUndoGrouping : IUndoGrouping
 {
     private readonly AcadCommandRunner _commands;
+    private int _depth;
 
     /// <summary>Initializes the grouping.</summary>
     /// <param name="commands">Runs the UNDO command.</param>
@@ -23,11 +29,23 @@ public sealed class AcadUndoGrouping : IUndoGrouping
     /// <inheritdoc />
     public IDisposable Begin()
     {
-        _commands.Run("_.UNDO", "_Begin");
-        return new Group(_commands);
+        if (_depth++ == 0)
+        {
+            _commands.Run("_.UNDO", "_Begin");
+        }
+
+        return new Group(this);
     }
 
-    private sealed class Group(AcadCommandRunner commands) : IDisposable
+    private void End()
+    {
+        if (--_depth == 0)
+        {
+            _commands.Run("_.UNDO", "_End");
+        }
+    }
+
+    private sealed class Group(AcadUndoGrouping owner) : IDisposable
     {
         private bool _ended;
 
@@ -39,7 +57,7 @@ public sealed class AcadUndoGrouping : IUndoGrouping
             }
 
             _ended = true;
-            commands.Run("_.UNDO", "_End");
+            owner.End();
         }
     }
 }

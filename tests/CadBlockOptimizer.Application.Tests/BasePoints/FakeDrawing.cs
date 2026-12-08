@@ -1,6 +1,7 @@
 using CadBlockOptimizer.Application.Abstractions;
 using CadBlockOptimizer.Domain.Blocks;
 using CadBlockOptimizer.Domain.Geometry;
+using CadBlockOptimizer.Domain.Styling;
 
 namespace CadBlockOptimizer.Application.Tests.BasePoints;
 
@@ -8,8 +9,17 @@ namespace CadBlockOptimizer.Application.Tests.BasePoints;
 /// An in-memory drawing implementing every port, with a real geometry model so
 /// tests can check that the drawing looks the same after the use case runs.
 /// </summary>
-internal sealed class FakeDrawing : IBlockReader, IReferenceMover, IBlockContentShifter, IBlockContentFlattener, IUndoGrouping
+internal sealed class FakeDrawing :
+    IBlockReader,
+    IReferenceMover,
+    IBlockContentShifter,
+    IBlockContentFlattener,
+    IBlockContentStyler,
+    IReferenceStyler,
+    IUndoGrouping
 {
+    private int _undoDepth;
+
     private readonly Dictionary<CadObjectId, BlockDefinitionInfo> _definitions = [];
     private readonly Dictionary<CadObjectId, List<Point3D>> _contents = [];
     private readonly Dictionary<CadObjectId, PlacedReference> _references = [];
@@ -26,10 +36,10 @@ internal sealed class FakeDrawing : IBlockReader, IReferenceMover, IBlockContent
         return definition;
     }
 
-    public CadObjectId AddReference(string id, BlockDefinitionInfo definition, Point3D position, Transform3D linear)
+    public CadObjectId AddReference(string id, BlockDefinitionInfo definition, Point3D position, Transform3D linear, bool isNested = false)
     {
         var referenceId = new CadObjectId(id);
-        _references[referenceId] = new PlacedReference(definition.Id, position, linear);
+        _references[referenceId] = new PlacedReference(definition.Id, position, linear, isNested);
         return referenceId;
     }
 
@@ -43,7 +53,7 @@ internal sealed class FakeDrawing : IBlockReader, IReferenceMover, IBlockContent
     public BlockReferenceInfo GetReference(CadObjectId referenceId)
     {
         PlacedReference r = _references[referenceId];
-        return new BlockReferenceInfo(referenceId, r.DefinitionId, Transform(r));
+        return new BlockReferenceInfo(referenceId, r.DefinitionId, Transform(r), r.IsNested);
     }
 
     public BlockDefinitionInfo GetDefinition(CadObjectId definitionId) => _definitions[definitionId];
@@ -86,10 +96,40 @@ internal sealed class FakeDrawing : IBlockReader, IReferenceMover, IBlockContent
         return new FlattenResult(points.Count - alreadyFlat, alreadyFlat, 0);
     }
 
+    /// <summary>Applied content styles, per definition.</summary>
+    public Dictionary<CadObjectId, ObjectStyle> Styles { get; } = [];
+
+    /// <summary>Style applied to each reference.</summary>
+    public Dictionary<CadObjectId, ObjectStyle> ReferenceStyles { get; } = [];
+
+    public int Apply(BlockDefinitionInfo definition, ObjectStyle style)
+    {
+        Log.Add("style");
+        Styles[definition.Id] = style;
+        return _contents[definition.Id].Count;
+    }
+
+    public int Apply(IReadOnlyCollection<CadObjectId> referenceIds, ObjectStyle style)
+    {
+        Log.Add($"refstyle:{style.Layer}:{referenceIds.Count}");
+
+        foreach (CadObjectId id in referenceIds)
+        {
+            ReferenceStyles[id] = style;
+        }
+
+        return referenceIds.Count;
+    }
+
+    /// <summary>Models the nesting contract: only the outermost group is logged.</summary>
     public IDisposable Begin()
     {
-        Log.Add("undo-begin");
-        return new UndoEnd(Log);
+        if (_undoDepth++ == 0)
+        {
+            Log.Add("undo-begin");
+        }
+
+        return new UndoEnd(this);
     }
 
     private Transform3D Transform(PlacedReference r) =>
@@ -97,10 +137,16 @@ internal sealed class FakeDrawing : IBlockReader, IReferenceMover, IBlockContent
         * r.Linear
         * Transform3D.CreateTranslation(Point3D.Origin - _definitions[r.DefinitionId].BasePoint);
 
-    private sealed record PlacedReference(CadObjectId DefinitionId, Point3D Position, Transform3D Linear);
+    private sealed record PlacedReference(CadObjectId DefinitionId, Point3D Position, Transform3D Linear, bool IsNested);
 
-    private sealed class UndoEnd(List<string> log) : IDisposable
+    private sealed class UndoEnd(FakeDrawing drawing) : IDisposable
     {
-        public void Dispose() => log.Add("undo-end");
+        public void Dispose()
+        {
+            if (--drawing._undoDepth == 0)
+            {
+                drawing.Log.Add("undo-end");
+            }
+        }
     }
 }

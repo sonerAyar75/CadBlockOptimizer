@@ -14,7 +14,7 @@ namespace CadBlockOptimizer.Application.BasePoints;
 /// <list type="number">
 /// <item><description>Read the picked reference and its definition.</description></item>
 /// <item><description>Check the definition against the <see cref="BlockEligibilityPolicy"/>.</description></item>
-/// <item><description>Convert the picked point into block coordinates.</description></item>
+/// <item><description>Convert the picked point into block coordinates and apply the Z options of the request.</description></item>
 /// <item><description>Compute every reference's insertion offset while the drawing is still unchanged.</description></item>
 /// <item><description>Shift the definition contents, then move the insertion points, inside one undo group.</description></item>
 /// <item><description>Optionally flatten the contents onto the base point plane, in the same undo group.</description></item>
@@ -89,7 +89,11 @@ public sealed class ChangeBasePointUseCase
 
         Point3D newBasePoint = ownerToBlock.TransformPoint(request.NewBasePoint);
 
-        if (request.FlattenContents)
+        if (request.ZeroBasePointZ)
+        {
+            newBasePoint = newBasePoint.WithZ(0);
+        }
+        else if (request.FlattenContents)
         {
             // Keep the base point on the plane the contents are flattened onto.
             newBasePoint = newBasePoint.WithZ(definition.BasePoint.Z);

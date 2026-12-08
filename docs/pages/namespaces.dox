@@ -8,6 +8,9 @@
  * @namespace CadBlockOptimizer::Domain::Geometry
  * @brief Immutable 3D points, vectors and affine transforms.
  *
+ * @namespace CadBlockOptimizer::Domain::Styling
+ * @brief Colors and the display properties applied to block contents.
+ *
  * @namespace CadBlockOptimizer::Domain::Blocks
  * @brief Block snapshots and the base point relocation arithmetic.
  *
@@ -22,6 +25,9 @@
  *
  * @namespace CadBlockOptimizer::Application::BasePoints
  * @brief The "change block base point" use case with its request and result.
+ *
+ * @namespace CadBlockOptimizer::Application::Modifications
+ * @brief The combined "modify block" use case behind the Optimize Block dialog.
  *
  * @namespace CadBlockOptimizer::Application::Flattening
  * @brief The "flatten block contents" use case with its request and result.
@@ -44,6 +50,9 @@
  * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Flattening
  * @brief Per-entity strategies that move block contents onto one horizontal plane.
  *
+ * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Styling
+ * @brief Content properties, reference layers and symbol table access.
+ *
  * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Editing
  * @brief Command execution, undo grouping and temporary layer access.
  *
@@ -57,5 +66,5 @@
  * @brief AutoCAD command classes; they collect input and call use cases.
  *
  * @namespace CadBlockOptimizer::Plugin::AutoCad::Presentation
- * @brief Wording of command line messages.
+ * @brief The Optimize Block dialog and the wording of command line messages.
  */

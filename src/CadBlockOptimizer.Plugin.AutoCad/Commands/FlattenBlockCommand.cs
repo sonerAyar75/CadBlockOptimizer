@@ -37,13 +37,7 @@ public sealed class FlattenBlockCommand
 
         Editor editor = document.Editor;
 
-        var options = new PromptEntityOptions("\nSelect a block reference to flatten: ");
-        options.SetRejectMessage("\nOnly block references can be selected.");
-        options.AddAllowedClass(typeof(BlockReference), exactMatch: false);
-
-        PromptEntityResult picked = editor.GetEntity(options);
-
-        if (picked.Status != PromptStatus.OK)
+        if (!BlockPrompts.TryGetReference(editor, out ObjectId referenceId))
         {
             return;
         }
@@ -51,14 +45,14 @@ public sealed class FlattenBlockCommand
         try
         {
             FlattenBlockResult result = CompositionRoot.CreateFlattenBlock(document)
-                .Execute(new FlattenBlockRequest(AcadObjectIdMapper.ToDomain(picked.ObjectId)));
+                .Execute(new FlattenBlockRequest(AcadObjectIdMapper.ToDomain(referenceId)));
 
             editor.Regen();
             editor.WriteMessage($"\n{ResultMessages.Describe(result)}");
         }
         catch (BlockEditException exception)
         {
-            editor.WriteMessage($"\nFlattening failed: {exception.Message} Use UNDO if the drawing was partly changed.");
+            editor.WriteMessage($"\n{ResultMessages.Failure(exception)}");
         }
     }
 }

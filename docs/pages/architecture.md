@@ -26,9 +26,9 @@ digraph layers {
 | Project | Target | Responsibility | May reference |
 |---|---|---|---|
 | `CadBlockOptimizer.Domain` | net8.0 | Geometry primitives, the base point arithmetic (CadBlockOptimizer.Domain.Blocks.BasePointRelocation) and the rules deciding which blocks can be processed. | nothing |
-| `CadBlockOptimizer.Application` | net8.0 | Use cases (CadBlockOptimizer.Application.BasePoints.ChangeBasePointUseCase, CadBlockOptimizer.Application.Flattening.FlattenBlockUseCase) and the *ports* they need, as interfaces. | Domain |
+| `CadBlockOptimizer.Application` | net8.0 | Use cases (CadBlockOptimizer.Application.BasePoints.ChangeBasePointUseCase, CadBlockOptimizer.Application.Flattening.FlattenBlockUseCase, CadBlockOptimizer.Application.Modifications.ModifyBlockUseCase) and the *ports* they need, as interfaces. | Domain |
 | `CadBlockOptimizer.Infrastructure.AutoCad` | net8.0-windows | AutoCAD implementations of the ports (*adapters*). | Application, AutoCAD |
-| `CadBlockOptimizer.Plugin.AutoCad` | net8.0-windows | The assembly loaded with `NETLOAD`: command classes, user prompts, result messages and the composition root. | all of the above |
+| `CadBlockOptimizer.Plugin.AutoCad` | net8.0-windows | The assembly loaded with `NETLOAD`: command classes, the WPF Optimize Block dialog (view model + window), result messages and the composition root. | all of the above |
 
 Domain and Application are plain .NET libraries, so all business logic is
 unit tested without AutoCAD.
@@ -41,7 +41,9 @@ unit tested without AutoCAD.
 | CadBlockOptimizer.Application.Abstractions.IReferenceMover | CadBlockOptimizer.Infrastructure.AutoCad.Blocks.AcadBlockRepository | Moves insertion points. |
 | CadBlockOptimizer.Application.Abstractions.IBlockContentShifter | CadBlockOptimizer.Infrastructure.AutoCad.Blocks.StaticBlockContentShifter, CadBlockOptimizer.Infrastructure.AutoCad.Blocks.DynamicBlockContentShifter | Translates everything inside a definition. |
 | CadBlockOptimizer.Application.Abstractions.IBlockContentFlattener | CadBlockOptimizer.Infrastructure.AutoCad.Flattening.AcadBlockContentFlattener (with one CadBlockOptimizer.Infrastructure.AutoCad.Flattening.IEntityFlattener per entity type) | Moves the contents onto one horizontal plane. |
-| CadBlockOptimizer.Application.Abstractions.IUndoGrouping | CadBlockOptimizer.Infrastructure.AutoCad.Editing.AcadUndoGrouping | One undo step for the whole change. |
+| CadBlockOptimizer.Application.Abstractions.IBlockContentStyler | CadBlockOptimizer.Infrastructure.AutoCad.Styling.AcadBlockContentStyler | Sets color, layer and linetype of the contents. |
+| CadBlockOptimizer.Application.Abstractions.IReferenceStyler | CadBlockOptimizer.Infrastructure.AutoCad.Styling.AcadReferenceStyler | Sets layer, color, linetype and lineweight of block references. |
+| CadBlockOptimizer.Application.Abstractions.IUndoGrouping | CadBlockOptimizer.Infrastructure.AutoCad.Editing.AcadUndoGrouping | One undo step for the whole change; nested groups join the outer one. |
 
 ## Flow of `CBO_BASEPOINT`
 

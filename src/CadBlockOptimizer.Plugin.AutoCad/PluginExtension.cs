@@ -15,7 +15,7 @@ public sealed class PluginExtension : IExtensionApplication
     public void Initialize()
     {
         AcadApplication.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
-            $"\nCadBlockOptimizer loaded. Commands: {ChangeBasePointCommand.CommandName}, {FlattenBlockCommand.CommandName}");
+            $"\nCadBlockOptimizer loaded. Commands: {OptimizeBlockCommand.CommandName}, {ChangeBasePointCommand.CommandName}, {FlattenBlockCommand.CommandName}");
     }
 
     /// <summary>Called when AutoCAD shuts down; nothing to release.</summary>

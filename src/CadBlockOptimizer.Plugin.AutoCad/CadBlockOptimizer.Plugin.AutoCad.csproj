@@ -5,6 +5,8 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>CadBlockOptimizer.Plugin.AutoCad</RootNamespace>
     <AssemblyName>CadBlockOptimizer.Plugin.AutoCad</AssemblyName>
   </PropertyGroup>

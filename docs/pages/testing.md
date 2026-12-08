@@ -11,7 +11,7 @@ dotnet test
 | Project | Covers |
 |---|---|
 | `CadBlockOptimizer.Domain.Tests` | Points, vectors and transforms; the base point arithmetic, checked against rotated, scaled, mirrored and 3D-rotated references; the eligibility rules. |
-| `CadBlockOptimizer.Application.Tests` | `ChangeBasePointUseCase` and `FlattenBlockUseCase` against an in-memory drawing (`FakeDrawing`) that implements every port with a real geometry model. The tests assert that every displayed point stays where it was, that the picked point becomes the insertion point, the order of operations inside the undo group, the Flatten option (picked Z ignored, flattening after the move), and every rejection path. |
+| `CadBlockOptimizer.Application.Tests` | `ChangeBasePointUseCase`, `FlattenBlockUseCase` and `ModifyBlockUseCase` against an in-memory drawing (`FakeDrawing`) that implements every port with a real geometry model. The tests assert that every displayed point stays where it was, that the picked point becomes the insertion point, the order of operations inside the undo group, the Flatten option (picked Z ignored, flattening after the move), and every rejection path. |
 
 The AutoCAD adapters are thin and are verified manually inside AutoCAD.
 
@@ -43,3 +43,26 @@ and that one `UNDO` restores the original state.
     the base point keeps its Z, the contents are flat, one `UNDO` reverts both.
 14. Flatten a block with attributes at a different Z: attribute text moves
     onto the plane in every reference.
+15. `CBO_BASEPOINT` with *Zero* on: snap to an endpoint with Z = 50. The
+    reference does not move in Z and the block's base point stays at Z = 0.
+16. `CBO_OPTIMIZE`, Block Contents: color ByBlock, layer 0, linetype ByBlock.
+    Change a reference's color and linetype: the block follows it. Attributes
+    of existing references take the same properties.
+17. `CBO_OPTIMIZE`, Select Color...: pick an index color and a true color;
+    both are applied exactly.
+18. `CBO_OPTIMIZE`, Block References: type a new layer name. The layer is
+    created and every reference in model space and paper space moves to it;
+    references nested in other blocks keep their layer. Attributes that were
+    on the reference's layer follow.
+19. `CBO_OPTIMIZE` with an invalid layer name (for example `A<B`): the dialog
+    warns and stays open.
+20. `CBO_OPTIMIZE` on a dynamic block with a Base Point parameter: the base
+    point option is disabled, the other options work.
+21. `CBO_OPTIMIZE` with every option: one `UNDO` reverts all changes.
+22. `CBO_OPTIMIZE` on a block nested in another block, with "Set nested
+    references to layer 0 and ByBlock": the nested reference is on layer 0
+    with ByBlock color, linetype and lineweight; changing the outer
+    reference's properties changes the nested block too. The option is
+    disabled for a block that is not nested anywhere.
+23. `CBO_OPTIMIZE`, Lineweight ByBlock and 0.50 mm: with LWDISPLAY on, the
+    contents show the expected weight.

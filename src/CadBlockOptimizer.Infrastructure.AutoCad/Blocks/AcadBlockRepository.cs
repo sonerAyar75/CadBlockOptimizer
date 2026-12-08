@@ -40,7 +40,7 @@ public sealed class AcadBlockRepository : IBlockReader, IReferenceMover
             ? reference.DynamicBlockTableRecord
             : reference.BlockTableRecord;
 
-        var info = ToInfo(reference, definitionId);
+        var info = ToInfo(transaction, reference, definitionId);
         transaction.Commit();
         return info;
     }
@@ -76,7 +76,7 @@ public sealed class AcadBlockRepository : IBlockReader, IReferenceMover
         var record = (BlockTableRecord)transaction.GetObject(definitionId, OpenMode.ForRead);
 
         var references = BlockReferenceFinder.FindReferenceIds(transaction, record)
-            .Select(referenceId => ToInfo((BlockReference)transaction.GetObject(referenceId, OpenMode.ForRead), definitionId))
+            .Select(referenceId => ToInfo(transaction, (BlockReference)transaction.GetObject(referenceId, OpenMode.ForRead), definitionId))
             .ToList();
 
         transaction.Commit();
@@ -106,10 +106,11 @@ public sealed class AcadBlockRepository : IBlockReader, IReferenceMover
         transaction.Commit();
     }
 
-    private static BlockReferenceInfo ToInfo(BlockReference reference, ObjectId definitionId) => new(
+    private static BlockReferenceInfo ToInfo(Transaction transaction, BlockReference reference, ObjectId definitionId) => new(
         AcadObjectIdMapper.ToDomain(reference.ObjectId),
         AcadObjectIdMapper.ToDomain(definitionId),
-        AcadGeometryConverter.ToDomain(reference.BlockTransform));
+        AcadGeometryConverter.ToDomain(reference.BlockTransform),
+        IsNested: !((BlockTableRecord)transaction.GetObject(reference.OwnerId, OpenMode.ForRead)).IsLayout);
 
     private static BlockTraits GetTraits(Transaction transaction, BlockTableRecord definition)
     {
