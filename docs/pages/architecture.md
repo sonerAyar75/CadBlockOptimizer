@@ -45,6 +45,7 @@ unit tested without AutoCAD.
 | CadBlockOptimizer.Application.Abstractions.IReferenceStyler | CadBlockOptimizer.Infrastructure.AutoCad.Styling.AcadReferenceStyler | Sets layer, color, linetype and lineweight of block references. |
 | CadBlockOptimizer.Application.Abstractions.IBlockScaleNormalizer | CadBlockOptimizer.Infrastructure.AutoCad.Blocks.AcadBlockScaleNormalizer | Moves a common reference scale into the block definition. |
 | CadBlockOptimizer.Application.Abstractions.IBlockSettingsStore | CadBlockOptimizer.Infrastructure.AutoCad.Blocks.AcadBlockSettingsStore | Reads and writes block units, uniform scaling and the explodable flag. |
+| CadBlockOptimizer.Application.Abstractions.IBlockOverlapCleaner | CadBlockOptimizer.Infrastructure.AutoCad.Overlaps.AcadBlockOverlapCleaner | Deletes duplicate objects and combines overlapping collinear lines. |
 | CadBlockOptimizer.Application.Abstractions.IUndoGrouping | CadBlockOptimizer.Infrastructure.AutoCad.Editing.AcadUndoGrouping | One undo step for the whole change; nested groups join the outer one. |
 
 ## Flow of `CBO_BASEPOINT`

@@ -49,4 +49,10 @@ public sealed record OptimizeBlockSettings
 
     /// <summary>Gets a value indicating whether nested references are set to layer 0 and ByBlock.</summary>
     public bool NormalizeNestedReferences { get; init; } = true;
+
+    /// <summary>Gets a value indicating whether duplicate and overlapping objects are removed.</summary>
+    public bool RemoveOverlaps { get; init; }
+
+    /// <summary>Gets the tolerance text for the overlap cleanup, as typed.</summary>
+    public string OverlapTolerance { get; init; } = "0.000001";
 }

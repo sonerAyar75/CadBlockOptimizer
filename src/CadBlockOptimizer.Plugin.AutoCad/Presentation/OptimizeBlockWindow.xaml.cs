@@ -59,6 +59,17 @@ public partial class OptimizeBlockWindow : Window
             return;
         }
 
+        if (_viewModel.RemoveOverlaps && !_viewModel.TryGetOverlapTolerance(out _))
+        {
+            System.Windows.MessageBox.Show(
+                this,
+                $"\"{_viewModel.OverlapTolerance}\" is not a valid tolerance. Enter a positive number, for example 0.000001.",
+                Title,
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         DialogResult = true;
     }
 }

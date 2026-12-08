@@ -38,6 +38,8 @@ SHOW_NAMESPACES        = YES
 # Input
 #---------------------------------------------------------------------------
 INPUT                  = README.md \
+                         CHANGELOG.md \
+                         CONTRIBUTING.md \
                          docs/pages \
                          src
 FILE_PATTERNS          = *.cs *.md *.dox

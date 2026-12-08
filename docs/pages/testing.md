@@ -81,3 +81,14 @@ and that one `UNDO` restores the original state.
     Definition dialog (`BLOCK`, pick the name) shows the same settings;
     `EXPLODE` refuses the references. For a dynamic block the settings also
     apply to the references displayed through anonymous blocks.
+
+28. `CBO_OPTIMIZE`, Remove duplicate and overlapping objects, on a block with
+    a line copied in place, a reversed copy, a line 0–10 and a line 5–15 on
+    the same axis, two lines touching end to end, and a circle copied in
+    place: the copies are deleted, 0–10 and 5–15 become one line 0–15, the
+    touching lines stay. The command line reports the counts.
+29. Same as 28 with the copy on another layer: it stays. With Block Contents
+    Layer 0 also selected, it is removed.
+30. Tolerance `0.01`: a line offset by 0.005 is combined; with `0.000001` it
+    stays. An invalid tolerance (`abc`, `-1`) shows a warning and the dialog
+    stays open. The option is disabled for a dynamic block.

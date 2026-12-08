@@ -61,6 +61,8 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
     private bool _scaleUniformly;
     private bool _allowExploding;
     private bool _normalizeReferenceScale;
+    private bool _removeOverlaps;
+    private string _overlapTolerance;
 
     /// <summary>Initializes the view model.</summary>
     /// <param name="summary">The selected block.</param>
@@ -133,6 +135,9 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
         _allowExploding = summary.Settings.Explodable;
         CanNormalizeReferenceScale = summary.CanNormalizeReferenceScale;
         ReferenceScaleDescription = ScalingText.ReferenceScale(summary.ReferenceScale, summary.IsDynamic);
+        CanRemoveOverlaps = summary.CanRemoveOverlaps;
+        _removeOverlaps = settings.RemoveOverlaps && CanRemoveOverlaps;
+        _overlapTolerance = settings.OverlapTolerance;
     }
 
     /// <inheritdoc />
@@ -263,6 +268,35 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
         set => Set(ref _normalizeNestedReferences, value && HasNestedReferences);
     }
 
+    /// <summary>Gets a value indicating whether duplicate and overlapping objects can be removed (static blocks only).</summary>
+    public bool CanRemoveOverlaps { get; }
+
+    /// <summary>Gets a value indicating whether the note about dynamic blocks is shown under the overlap option.</summary>
+    public bool ShowOverlapDynamicNote => !CanRemoveOverlaps;
+
+    /// <summary>Gets or sets a value indicating whether duplicate and overlapping objects are removed.</summary>
+    public bool RemoveOverlaps
+    {
+        get => _removeOverlaps;
+        set => Set(ref _removeOverlaps, value && CanRemoveOverlaps);
+    }
+
+    /// <summary>Gets or sets the overlap tolerance as typed.</summary>
+    public string OverlapTolerance
+    {
+        get => _overlapTolerance;
+        set => Set(ref _overlapTolerance, value ?? string.Empty);
+    }
+
+    /// <summary>Parses <see cref="OverlapTolerance"/>; a period or the current culture's decimal separator is accepted.</summary>
+    /// <param name="tolerance">The tolerance, when valid.</param>
+    /// <returns><see langword="true"/> for a positive number.</returns>
+    public bool TryGetOverlapTolerance(out double tolerance) =>
+        (double.TryParse(OverlapTolerance, NumberStyles.Float, CultureInfo.InvariantCulture, out tolerance)
+            || double.TryParse(OverlapTolerance, NumberStyles.Float, CultureInfo.CurrentCulture, out tolerance))
+        && tolerance > 0
+        && double.IsFinite(tolerance);
+
     /// <summary>Gets the units offered in the block unit list.</summary>
     public IReadOnlyList<UnitOption> Units { get; }
 
@@ -327,7 +361,8 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
         || (ApplyReferenceLayer && !string.IsNullOrWhiteSpace(ReferenceLayer))
         || NormalizeNestedReferences
         || HasDefinitionSettingsChanges
-        || NormalizeReferenceScale;
+        || NormalizeReferenceScale
+        || RemoveOverlaps;
 
     /// <summary>Gets the layer names the user typed that must be validated before applying.</summary>
     public IEnumerable<string> LayerNamesToValidate
@@ -378,6 +413,7 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
             NormalizeNestedReferences = NormalizeNestedReferences,
             DefinitionSettings = HasDefinitionSettingsChanges ? DefinitionSettings : null,
             NormalizeReferenceScale = NormalizeReferenceScale,
+            OverlapTolerance = RemoveOverlaps && TryGetOverlapTolerance(out double tolerance) ? tolerance : null,
         };
     }
 
@@ -404,6 +440,8 @@ public sealed class OptimizeBlockViewModel : INotifyPropertyChanged
             ApplyReferenceLayer = ApplyReferenceLayer,
             ReferenceLayer = ReferenceLayer,
             NormalizeNestedReferences = HasNestedReferences ? NormalizeNestedReferences : previous.NormalizeNestedReferences,
+            RemoveOverlaps = CanRemoveOverlaps ? RemoveOverlaps : previous.RemoveOverlaps,
+            OverlapTolerance = OverlapTolerance,
         };
     }
 

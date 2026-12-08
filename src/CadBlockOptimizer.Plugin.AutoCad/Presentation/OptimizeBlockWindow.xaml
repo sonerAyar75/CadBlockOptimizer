@@ -97,6 +97,8 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <CheckBox Grid.Row="0" Grid.ColumnSpan="3"
@@ -134,7 +136,29 @@
                               SelectedItem="{Binding Lineweight}"
                               IsEnabled="{Binding ApplyLineweight}" />
 
-                    <TextBlock Grid.Row="5" Grid.ColumnSpan="3"
+                    <CheckBox Grid.Row="5" Grid.ColumnSpan="3"
+                              Content="Remove duplicate and overlapping objects"
+                              IsChecked="{Binding RemoveOverlaps}"
+                              IsEnabled="{Binding CanRemoveOverlaps}"
+                              ToolTip="Deletes copies of lines, arcs, circles, ellipses, polylines, points and nested blocks, and combines lines that overlap on the same line. Only objects with the same properties are combined." />
+                    <StackPanel Grid.Row="6" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="20,0,0,4">
+                        <TextBlock VerticalAlignment="Center" Text="Tolerance:" Margin="0,0,6,0" />
+                        <TextBox Width="90" Height="23" VerticalContentAlignment="Center"
+                                 Text="{Binding OverlapTolerance, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding RemoveOverlaps}" />
+                        <TextBlock VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#FFB05A00"
+                                   Text="Not available for dynamic blocks.">
+                            <TextBlock.Visibility>
+                                <Binding Path="ShowOverlapDynamicNote">
+                                    <Binding.Converter>
+                                        <BooleanToVisibilityConverter />
+                                    </Binding.Converter>
+                                </Binding>
+                            </TextBlock.Visibility>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="7" Grid.ColumnSpan="3"
                                Style="{StaticResource Hint}" Margin="0,6,0,0"
                                Text="Applies to every object in the block definition, including nested blocks, and to the attributes of all references. Standard: layer 0 with color, linetype and lineweight ByBlock." />
                 </Grid>

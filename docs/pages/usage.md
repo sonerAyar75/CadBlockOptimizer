@@ -5,7 +5,7 @@
 ## Requirements
 
 - AutoCAD 2025 or later (the plug-in targets .NET 8, x64).
-- .NET 8 SDK to build.
+- .NET SDK 9.0.200 or later to build (the solution uses the `.slnx` format).
 
 ## Build
 
@@ -57,6 +57,7 @@ Every command is one undo group: a single `UNDO` reverts it.
 | Block Contents | Layer | Puts every object in the block on this layer. Layer `0` lets the objects take the layer of each reference. |
 | Block Contents | Linetype | Sets the linetype of every object: ByLayer, ByBlock or any loaded linetype. Load other linetypes with `LINETYPE` first. |
 | Block Contents | Lineweight | Sets the lineweight of every object: ByLayer, ByBlock, Default or a standard lineweight. |
+| Block Contents | Remove duplicate and overlapping objects | Deletes copies of lines, arcs, circles, ellipses, lightweight polylines, points and nested blocks, and combines lines that overlap on the same line into one line. Lines that only touch end to end are kept. Only objects with the same layer, color, linetype, linetype scale, lineweight, transparency and thickness are combined; runs after the property options, so those can make them match. **Tolerance** is the largest distance at which points count as equal, in block units (default 0.000001). Not available for dynamic blocks, whose actions refer to individual objects. Text, hatches, dimensions and attribute definitions are not touched. |
 | Units and Scale | Block unit | The unit AutoCAD uses to scale the block when it is inserted into a drawing with other units. The line below shows the drawing units and the resulting factor. Existing references are not rescaled. |
 | Units and Scale | Scale uniformly | References can only be scaled by the same factor along X, Y and Z. |
 | Units and Scale | Allow exploding | Whether references of the block can be exploded. |

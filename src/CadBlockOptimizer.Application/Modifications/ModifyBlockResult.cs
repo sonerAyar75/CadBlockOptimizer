@@ -1,3 +1,4 @@
+using CadBlockOptimizer.Application.Abstractions;
 using CadBlockOptimizer.Application.BasePoints;
 using CadBlockOptimizer.Application.Flattening;
 using CadBlockOptimizer.Domain.Blocks.Eligibility;
@@ -51,6 +52,9 @@ public sealed record ModifyBlockResult
 
     /// <summary>Gets the number of references whose scale was reset to 1.</summary>
     public int RescaledReferenceCount { get; internal init; }
+
+    /// <summary>Gets what the overlap cleanup removed, when it was requested and the block is static.</summary>
+    public OverlapCleanupResult? Overlaps { get; internal init; }
 
     /// <summary>Creates a result for a block that failed an eligibility rule.</summary>
     /// <param name="blockName">The processed block.</param>

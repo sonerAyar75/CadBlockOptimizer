@@ -19,6 +19,7 @@ internal sealed class FakeDrawing :
     IReferenceStyler,
     IBlockScaleNormalizer,
     IBlockSettingsStore,
+    IBlockOverlapCleaner,
     IUndoGrouping
 {
     private int _undoDepth;
@@ -157,6 +158,12 @@ internal sealed class FakeDrawing :
         }
 
         return referenceIds.Count;
+    }
+
+    public OverlapCleanupResult Clean(BlockDefinitionInfo definition, double tolerance)
+    {
+        Log.Add(FormattableString.Invariant($"overlaps:{tolerance}"));
+        return new OverlapCleanupResult(2, 1);
     }
 
     /// <summary>Models the nesting contract: only the outermost group is logged.</summary>

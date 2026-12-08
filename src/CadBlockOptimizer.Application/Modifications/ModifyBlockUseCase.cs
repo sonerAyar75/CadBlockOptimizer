@@ -10,8 +10,9 @@ namespace CadBlockOptimizer.Application.Modifications;
 
 /// <summary>
 /// Applies several changes to one block in a single undo step: base point,
-/// flattening, reference scale, content properties, the layer of the
-/// references, the standard properties of nested references and the
+/// flattening, reference scale, content properties, duplicate and
+/// overlapping objects, the layer of the references, the standard
+/// properties of nested references and the
 /// definition settings (units, uniform scaling, explodable).
 /// </summary>
 /// <remarks>
@@ -30,6 +31,7 @@ public sealed class ModifyBlockUseCase
     private readonly IReferenceStyler _references;
     private readonly IBlockScaleNormalizer _scale;
     private readonly IBlockSettingsStore _settings;
+    private readonly IBlockOverlapCleaner _overlaps;
     private readonly BlockEligibilityPolicy _policy;
     private readonly IUndoGrouping _undo;
 
@@ -41,6 +43,7 @@ public sealed class ModifyBlockUseCase
     /// <param name="references">Applies properties to block references.</param>
     /// <param name="scale">Moves a common reference scale into the definition.</param>
     /// <param name="settings">Reads and writes the definition settings.</param>
+    /// <param name="overlaps">Removes duplicate and overlapping objects.</param>
     /// <param name="policy">Decides which blocks may be modified at all.</param>
     /// <param name="undo">Groups the changes into one undo step; must support nesting.</param>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
@@ -52,6 +55,7 @@ public sealed class ModifyBlockUseCase
         IReferenceStyler references,
         IBlockScaleNormalizer scale,
         IBlockSettingsStore settings,
+        IBlockOverlapCleaner overlaps,
         BlockEligibilityPolicy policy,
         IUndoGrouping undo)
     {
@@ -62,6 +66,7 @@ public sealed class ModifyBlockUseCase
         ArgumentNullException.ThrowIfNull(references);
         ArgumentNullException.ThrowIfNull(scale);
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(overlaps);
         ArgumentNullException.ThrowIfNull(policy);
         ArgumentNullException.ThrowIfNull(undo);
 
@@ -72,6 +77,7 @@ public sealed class ModifyBlockUseCase
         _references = references;
         _scale = scale;
         _settings = settings;
+        _overlaps = overlaps;
         _policy = policy;
         _undo = undo;
     }
@@ -123,6 +129,7 @@ public sealed class ModifyBlockUseCase
         ReferenceScale? referenceScale = null;
         int rescaled = 0;
         BlockDefinitionSettings? writtenSettings = null;
+        OverlapCleanupResult? overlaps = null;
 
         using (_undo.Begin())
         {
@@ -155,6 +162,11 @@ public sealed class ModifyBlockUseCase
                 styled = _styler.Apply(definition, style);
             }
 
+            if (request.OverlapTolerance is { } tolerance && !definition.IsDynamic)
+            {
+                overlaps = _overlaps.Clean(definition, tolerance);
+            }
+
             if (layer is not null || request.NormalizeNestedReferences)
             {
                 ILookup<bool, CadObjectId> references = _reader.GetReferences(definition).ToLookup(r => r.IsNested, r => r.Id);
@@ -182,6 +194,7 @@ public sealed class ModifyBlockUseCase
             ReferenceScale = referenceScale,
             RescaledReferenceCount = rescaled,
             DefinitionSettings = writtenSettings,
+            Overlaps = overlaps,
         };
     }
 }

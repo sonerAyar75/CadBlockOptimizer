@@ -51,6 +51,12 @@ public sealed record ModifyBlockRequest(CadObjectId ReferenceId)
     /// </summary>
     public bool NormalizeReferenceScale { get; init; }
 
+    /// <summary>
+    /// Gets the tolerance for removing duplicate and overlapping objects, in block
+    /// units; <see langword="null"/> skips the cleanup. Ignored for dynamic blocks.
+    /// </summary>
+    public double? OverlapTolerance { get; init; }
+
     /// <summary>Gets a value indicating whether the request asks for any change at all.</summary>
     public bool HasChanges =>
         NewBasePoint is not null
@@ -59,5 +65,6 @@ public sealed record ModifyBlockRequest(CadObjectId ReferenceId)
         || !string.IsNullOrWhiteSpace(ReferenceLayer)
         || NormalizeNestedReferences
         || DefinitionSettings is not null
-        || NormalizeReferenceScale;
+        || NormalizeReferenceScale
+        || OverlapTolerance is not null;
 }

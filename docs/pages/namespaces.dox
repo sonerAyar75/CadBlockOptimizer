@@ -11,6 +11,9 @@
  * @namespace CadBlockOptimizer::Domain::Scaling
  * @brief Units, block definition settings and the analysis of reference scales.
  *
+ * @namespace CadBlockOptimizer::Domain::Overlaps
+ * @brief Finding duplicate objects and overlapping collinear lines.
+ *
  * @namespace CadBlockOptimizer::Domain::Styling
  * @brief Colors and the display properties applied to block contents.
  *
@@ -52,6 +55,9 @@
  *
  * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Flattening
  * @brief Per-entity strategies that move block contents onto one horizontal plane.
+ *
+ * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Overlaps
+ * @brief Removing duplicate and overlapping objects from block definitions.
  *
  * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Styling
  * @brief Content properties, reference layers and symbol table access.

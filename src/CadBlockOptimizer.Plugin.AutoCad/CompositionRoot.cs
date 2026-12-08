@@ -7,6 +7,7 @@ using CadBlockOptimizer.Domain.Blocks.Eligibility;
 using CadBlockOptimizer.Infrastructure.AutoCad.Blocks;
 using CadBlockOptimizer.Infrastructure.AutoCad.Editing;
 using CadBlockOptimizer.Infrastructure.AutoCad.Flattening;
+using CadBlockOptimizer.Infrastructure.AutoCad.Overlaps;
 using CadBlockOptimizer.Infrastructure.AutoCad.Styling;
 
 namespace CadBlockOptimizer.Plugin.AutoCad;
@@ -49,6 +50,7 @@ internal static class CompositionRoot
             new AcadReferenceStyler(document.Database),
             new AcadBlockScaleNormalizer(document.Database),
             new AcadBlockSettingsStore(document.Database),
+            new AcadBlockOverlapCleaner(document.Database),
             BlockEligibilityPolicy.CreateForFlattening(),
             wiring.Undo);
     }

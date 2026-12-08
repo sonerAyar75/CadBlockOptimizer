@@ -31,4 +31,10 @@ public sealed record BlockSummary(
     /// the definition: all references share one uniform scale and the block is static.
     /// </summary>
     public bool CanNormalizeReferenceScale => !IsDynamic && ReferenceScale.CanNormalize;
+
+    /// <summary>
+    /// Gets a value indicating whether duplicate and overlapping objects can be
+    /// removed; dynamic blocks are excluded because their actions refer to objects.
+    /// </summary>
+    public bool CanRemoveOverlaps => !IsDynamic;
 }

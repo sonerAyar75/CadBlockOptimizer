@@ -47,4 +47,17 @@ public readonly record struct Vector3D(double X, double Y, double Z)
     /// <returns>The scaled vector.</returns>
     public static Vector3D operator *(Vector3D vector, double scalar) =>
         new(vector.X * scalar, vector.Y * scalar, vector.Z * scalar);
+
+    /// <summary>Computes the dot product.</summary>
+    /// <param name="other">The other vector.</param>
+    /// <returns>The dot product.</returns>
+    public double Dot(Vector3D other) => (X * other.X) + (Y * other.Y) + (Z * other.Z);
+
+    /// <summary>Computes the cross product <c>this × other</c>.</summary>
+    /// <param name="other">The other vector.</param>
+    /// <returns>The cross product.</returns>
+    public Vector3D Cross(Vector3D other) => new(
+        (Y * other.Z) - (Z * other.Y),
+        (Z * other.X) - (X * other.Z),
+        (X * other.Y) - (Y * other.X));
 }

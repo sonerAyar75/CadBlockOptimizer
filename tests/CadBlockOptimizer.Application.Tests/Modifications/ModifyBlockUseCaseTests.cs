@@ -29,6 +29,7 @@ public class ModifyBlockUseCaseTests
         drawing,
         drawing,
         drawing,
+        drawing,
         BlockEligibilityPolicy.CreateForFlattening(),
         drawing);
 
@@ -230,6 +231,38 @@ public class ModifyBlockUseCaseTests
         Assert.Equal(millimeters, first.DefinitionSettings);
         Assert.Null(second.DefinitionSettings);
         Assert.Equal(millimeters, drawing.Settings[block.Id]);
+    }
+
+    [Fact]
+    public void Execute_RemovesOverlapsAfterStylingSoPropertiesMatch()
+    {
+        var drawing = new FakeDrawing();
+        BlockDefinitionInfo block = drawing.AddDefinition("A1", "PART", Point3D.Origin, BlockTraits.None, Contents);
+        CadObjectId picked = drawing.AddReference("B1", block, Point3D.Origin, Transform3D.Identity);
+
+        ModifyBlockResult result = CreateUseCase(drawing).Execute(new ModifyBlockRequest(picked)
+        {
+            ContentStyle = ByBlockStyle,
+            OverlapTolerance = 0.001,
+        });
+
+        Assert.Equal(["undo-begin", "style", "overlaps:0.001", "undo-end"], drawing.Log);
+        Assert.Equal(3, result.Overlaps?.Total);
+    }
+
+    [Fact]
+    public void Execute_RemoveOverlaps_IgnoresDynamicBlocks()
+    {
+        var drawing = new FakeDrawing();
+        BlockDefinitionInfo block = drawing.AddDefinition("A1", "VALVE", Point3D.Origin, BlockTraits.Dynamic, Contents);
+        CadObjectId picked = drawing.AddReference("B1", block, Point3D.Origin, Transform3D.Identity);
+        ModifyBlockUseCase useCase = CreateUseCase(drawing);
+
+        ModifyBlockResult result = useCase.Execute(new ModifyBlockRequest(picked) { OverlapTolerance = 0.001 });
+
+        Assert.Equal(["undo-begin", "undo-end"], drawing.Log);
+        Assert.Null(result.Overlaps);
+        Assert.False(useCase.Describe(picked).CanRemoveOverlaps);
     }
 
     [Fact]

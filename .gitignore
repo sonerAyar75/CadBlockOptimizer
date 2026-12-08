@@ -16,3 +16,7 @@ docs/generated/
 *.bak
 *.dwl
 *.dwl2
+
+# IDE files
+.idea/
+*.DotSettings.user

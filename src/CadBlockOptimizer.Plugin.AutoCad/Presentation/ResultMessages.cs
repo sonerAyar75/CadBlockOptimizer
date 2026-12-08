@@ -69,6 +69,13 @@ internal static class ResultMessages
             yield return $"{block}: properties of {Objects(styled)} updated.";
         }
 
+        if (result.Overlaps is { } overlaps)
+        {
+            yield return overlaps.Total == 0
+                ? $"{block}: no duplicate or overlapping objects found."
+                : $"{block}: {Objects(overlaps.DuplicatesRemoved)} deleted as duplicates, {Lines(overlaps.LinesMerged)} combined into overlapping lines.";
+        }
+
         if (result.ReferenceLayer is { } layer)
         {
             yield return $"{block}: {References(result.MovedReferenceCount)} moved to layer \"{layer}\".";
@@ -141,6 +148,8 @@ internal static class ResultMessages
     private static string Block(string name) => $"Block \"{name}\"";
 
     private static string Objects(int count) => count == 1 ? "1 object" : $"{count} objects";
+
+    private static string Lines(int count) => count == 1 ? "1 line" : $"{count} lines";
 
     private static string References(int count) => count == 1 ? "1 reference" : $"{count} references";
 
