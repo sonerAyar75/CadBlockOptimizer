@@ -1,5 +1,16 @@
 <Solution>
-  <Project Path="CadBlockOptimizer.Application/CadBlockOptimizer.Application.csproj" />
-  <Project Path="CadBlockOptimizer.Core.Tests/CadBlockOptimizer.Core.Tests.csproj" />
-  <Project Path="CadBlockOptimizer.Core/CadBlockOptimizer.Core.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/CadBlockOptimizer.Domain/CadBlockOptimizer.Domain.csproj" />
+    <Project Path="src/CadBlockOptimizer.Application/CadBlockOptimizer.Application.csproj" />
+    <Project Path="src/CadBlockOptimizer.Infrastructure.AutoCad/CadBlockOptimizer.Infrastructure.AutoCad.csproj" />
+    <Project Path="src/CadBlockOptimizer.Plugin.AutoCad/CadBlockOptimizer.Plugin.AutoCad.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CadBlockOptimizer.Domain.Tests/CadBlockOptimizer.Domain.Tests.csproj" />
+    <Project Path="tests/CadBlockOptimizer.Application.Tests/CadBlockOptimizer.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/Doxyfile" />
+    <File Path="README.md" />
+  </Folder>
 </Solution>

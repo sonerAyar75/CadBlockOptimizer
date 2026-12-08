@@ -1,0 +1,88 @@
+# Doxygen configuration for CadBlockOptimizer.
+# Run from the repository root:  doxygen docs/Doxyfile
+# (or use docs/build-docs.ps1). Unlisted settings keep Doxygen's defaults.
+
+#---------------------------------------------------------------------------
+# Project
+#---------------------------------------------------------------------------
+PROJECT_NAME           = "CadBlockOptimizer"
+PROJECT_NUMBER         = 1.0.0
+PROJECT_BRIEF          = "AutoCAD 2025+ tools for block definitions: change a block's base point without moving anything in the drawing."
+OUTPUT_DIRECTORY       = docs/generated
+OUTPUT_LANGUAGE        = English
+MARKDOWN_SUPPORT       = YES
+AUTOLINK_SUPPORT       = YES
+TOC_INCLUDE_HEADINGS   = 3
+
+#---------------------------------------------------------------------------
+# C# specific
+#---------------------------------------------------------------------------
+# Note: do not add EXTENSION_MAPPING for .cs; Doxygen maps it to C# itself and
+# an explicit "cs=C#" mapping stops interfaces from being parsed.
+OPTIMIZE_OUTPUT_JAVA   = YES
+JAVADOC_AUTOBRIEF      = YES
+INLINE_INHERITED_MEMB  = YES
+SORT_MEMBER_DOCS       = NO
+
+#---------------------------------------------------------------------------
+# What to extract
+#---------------------------------------------------------------------------
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_PACKAGE        = YES
+EXTRACT_STATIC         = YES
+HIDE_UNDOC_MEMBERS     = NO
+SHOW_NAMESPACES        = YES
+
+#---------------------------------------------------------------------------
+# Input
+#---------------------------------------------------------------------------
+INPUT                  = README.md \
+                         docs/pages \
+                         src
+FILE_PATTERNS          = *.cs *.md *.dox
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */bin/* */obj/*
+USE_MDFILE_AS_MAINPAGE = README.md
+# Doxygen does not parse C# file-scoped namespaces or records; this filter converts them.
+FILTER_PATTERNS        = "*.cs=powershell -NoProfile -ExecutionPolicy Bypass -File docs/doxygen-namespace-filter.ps1"
+FILTER_SOURCE_FILES    = YES
+IMAGE_PATH             = docs/pages
+
+#---------------------------------------------------------------------------
+# Warnings: the build script fails when this log is not empty
+#---------------------------------------------------------------------------
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+# Parameter docs are enforced by the C# compiler (CS1591/CS1573); Doxygen does
+# not resolve <inheritdoc/> parameters, so its own check would only add noise.
+WARN_NO_PARAMDOC       = NO
+WARN_LOGFILE           = docs/generated/doxygen-warnings.log
+
+#---------------------------------------------------------------------------
+# Output
+#---------------------------------------------------------------------------
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_TREEVIEW      = YES
+HTML_COLORSTYLE        = TOGGLE
+SEARCHENGINE           = YES
+GENERATE_LATEX         = NO
+SOURCE_BROWSER         = YES
+USE_MATHJAX            = YES
+MATHJAX_VERSION        = MathJax_3
+STRIP_CODE_COMMENTS    = NO
+
+#---------------------------------------------------------------------------
+# Diagrams (Graphviz)
+#---------------------------------------------------------------------------
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+UML_LOOK               = YES
+DIRECTORY_GRAPH        = NO
+DOT_GRAPH_MAX_NODES    = 60

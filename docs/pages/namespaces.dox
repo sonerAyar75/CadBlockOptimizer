@@ -1,0 +1,61 @@
+/**
+ * @namespace CadBlockOptimizer
+ * @brief Root namespace of the CadBlockOptimizer AutoCAD plug-in.
+ *
+ * @namespace CadBlockOptimizer::Domain
+ * @brief Business model with no external dependencies.
+ *
+ * @namespace CadBlockOptimizer::Domain::Geometry
+ * @brief Immutable 3D points, vectors and affine transforms.
+ *
+ * @namespace CadBlockOptimizer::Domain::Blocks
+ * @brief Block snapshots and the base point relocation arithmetic.
+ *
+ * @namespace CadBlockOptimizer::Domain::Blocks::Eligibility
+ * @brief Rules that decide which block definitions may be processed.
+ *
+ * @namespace CadBlockOptimizer::Application
+ * @brief Use cases and the ports they depend on.
+ *
+ * @namespace CadBlockOptimizer::Application::Abstractions
+ * @brief Ports (interfaces) implemented by infrastructure adapters.
+ *
+ * @namespace CadBlockOptimizer::Application::BasePoints
+ * @brief The "change block base point" use case with its request and result.
+ *
+ * @namespace CadBlockOptimizer::Application::Flattening
+ * @brief The "flatten block contents" use case with its request and result.
+ *
+ * @namespace CadBlockOptimizer::Infrastructure
+ * @brief Adapters to external systems.
+ *
+ * @namespace CadBlockOptimizer::Infrastructure::AutoCad
+ * @brief AutoCAD 2025+ implementations of the application ports.
+ *
+ * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Blocks
+ * @brief Reading blocks, moving insertion points and shifting block contents.
+ *
+ * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Conversion
+ * @brief Conversions between AutoCAD and domain types.
+ *
+ * @namespace CadBlockOptimizer::Infrastructure::AutoCad::DynamicBlocks
+ * @brief Read-only inspection of dynamic block evaluation graphs.
+ *
+ * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Flattening
+ * @brief Per-entity strategies that move block contents onto one horizontal plane.
+ *
+ * @namespace CadBlockOptimizer::Infrastructure::AutoCad::Editing
+ * @brief Command execution, undo grouping and temporary layer access.
+ *
+ * @namespace CadBlockOptimizer::Plugin
+ * @brief Host-specific plug-in entry points.
+ *
+ * @namespace CadBlockOptimizer::Plugin::AutoCad
+ * @brief The assembly loaded into AutoCAD: commands and composition root.
+ *
+ * @namespace CadBlockOptimizer::Plugin::AutoCad::Commands
+ * @brief AutoCAD command classes; they collect input and call use cases.
+ *
+ * @namespace CadBlockOptimizer::Plugin::AutoCad::Presentation
+ * @brief Wording of command line messages.
+ */

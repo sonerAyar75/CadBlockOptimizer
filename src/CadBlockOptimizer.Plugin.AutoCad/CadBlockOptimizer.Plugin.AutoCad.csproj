@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The assembly loaded into AutoCAD with NETLOAD: commands and composition root. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>CadBlockOptimizer.Plugin.AutoCad</RootNamespace>
+    <AssemblyName>CadBlockOptimizer.Plugin.AutoCad</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoCAD.NET" Version="25.1.0" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CadBlockOptimizer.Infrastructure.AutoCad\CadBlockOptimizer.Infrastructure.AutoCad.csproj" />
+  </ItemGroup>
+
+</Project>

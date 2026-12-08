@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- AutoCAD 2025+ implementations of the application ports. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>CadBlockOptimizer.Infrastructure.AutoCad</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-time reference only; AutoCAD supplies these assemblies at runtime. -->
+    <PackageReference Include="AutoCAD.NET" Version="25.1.0" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CadBlockOptimizer.Application\CadBlockOptimizer.Application.csproj" />
+  </ItemGroup>
+
+</Project>

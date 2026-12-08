@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pure domain model: geometry and base point rules. No AutoCAD dependency. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>CadBlockOptimizer.Domain</RootNamespace>
+  </PropertyGroup>
+
+</Project>

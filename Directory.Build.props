@@ -1,0 +1,23 @@
+<Project>
+
+  <!-- Settings shared by every project in the solution. -->
+  <PropertyGroup>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+
+    <Company>Soner Ayar</Company>
+    <Product>CadBlockOptimizer</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!-- Production code must be fully documented: missing XML docs fail the build.
+       tests/Directory.Build.props turns this off for test projects. -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>
