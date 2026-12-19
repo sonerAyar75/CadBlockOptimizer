@@ -1,5 +1,7 @@
 # CadBlockOptimizer
 
+> **This repository is archived.** CadBlockOptimizer is now part of TTTools, a package of AutoCAD tools, where it is called BlockTool. Development continues there; this version is no longer maintained.
+
 An AutoCAD 2025+ plug-in for cleaning up block definitions in one step,
 without moving anything in the drawing.
 
